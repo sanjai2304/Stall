@@ -3,7 +3,8 @@ import { ref, push, set, update } from 'https://www.gstatic.com/firebasejs/10.8.
 
 const foodFlavors = {
     'Maggie': [],
-    'Sandwich': ['Cheese', 'Chicken']
+    'Sandwich': ['Cheese', 'Chicken'],
+    'Chaat Items': ['Paani Puri', 'Masala Puri']
 };
 
 let selectedItem = null;
@@ -98,7 +99,7 @@ orderForm.addEventListener('submit', async (e) => {
 
     try {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Connecting to Database...</span><span>⏳</span>';
+        submitBtn.innerHTML = '<span>Connecting to Database...</span>';
 
         const ordersRef = ref(db, 'orders');
         const newOrderRef = push(ordersRef);
@@ -141,7 +142,7 @@ orderForm.addEventListener('submit', async (e) => {
 
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Place Order</span><span>🚀</span>';
+        submitBtn.innerHTML = '<span>Place Order</span>';
     }
 });
 

@@ -1,13 +1,13 @@
 :root {
-    --primary: #ff5722;
-    --primary-hover: #e64a19;
-    --background: #f8fafc;
+    --primary: #f97316;
+    --primary-hover: #ea580c;
+    --background: #fff7ed;
     --surface: #ffffff;
     --text-main: #0f172a;
     --text-muted: #64748b;
-    --border: #e2e8f0;
+    --border: #fed7aa;
     --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --card-shadow-hover: 0 10px 15px -3px rgba(249, 115, 22, 0.2);
     --success: #10b981;
     --success-hover: #059669;
     --warning: #f59e0b;
@@ -16,15 +16,17 @@
 }
 
 [data-theme="dark"] {
-    --primary: #ff784e;
-    --primary-hover: #ff5722;
-    --background: #0f172a;
-    --surface: #1e293b;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --border: #334155;
-    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-    --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+    --primary: #d946ef;
+    --primary-hover: #e879f9;
+    --background: #190028;
+    --surface: rgba(255, 255, 255, 0.08);
+    /* Transparent glassy surface */
+    --text-main: #ffffff;
+    --text-muted: #e9d5ff;
+    --border: rgba(255, 255, 255, 0.15);
+    /* Frosty border */
+    --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    --card-shadow-hover: 0 0 25px rgba(217, 70, 239, 0.5);
 }
 
 * {
@@ -40,6 +42,15 @@ body {
     line-height: 1.5;
     transition: background-color 0.3s, color 0.3s;
     -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+[data-theme="dark"] body {
+    background: radial-gradient(circle at top left, #581c87, #2e1065, #000000);
+    background-attachment: fixed;
+    background-size: cover;
 }
 
 /* Header */
@@ -54,6 +65,9 @@ header {
     top: 0;
     z-index: 10;
     transition: background-color 0.3s;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--border);
 }
 
 header h1 {
@@ -125,6 +139,8 @@ h2 {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .card:hover {
@@ -162,7 +178,8 @@ h2 {
 }
 
 /* Sections */
-.menu-section, .flavor-section {
+.menu-section,
+.flavor-section {
     animation: fadeIn 0.4s ease forwards;
 }
 
@@ -175,6 +192,8 @@ h2 {
     margin-bottom: 2rem;
     border: 1px solid var(--border);
     animation: fadeIn 0.5s ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .input-group {
@@ -282,7 +301,7 @@ h2 {
     border-radius: 999px;
     font-weight: 600;
     font-size: 0.875rem;
-    box-shadow: 0 2px 4px rgba(255,87,34,0.3);
+    box-shadow: 0 2px 4px rgba(255, 87, 34, 0.3);
 }
 
 .orders-grid {
@@ -309,6 +328,8 @@ h2 {
     gap: 0.75rem;
     animation: slideUp 0.4s ease;
     transition: transform 0.2s, box-shadow 0.2s;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .order-card:hover {
@@ -421,6 +442,8 @@ h2 {
     width: 90%;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     border: 1px solid var(--border);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
 }
 
 .success-icon {
@@ -441,18 +464,43 @@ h2 {
 
 /* Animations */
 @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes slideUp {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes bounceIn {
-    0% { opacity: 0; transform: scale(0.3); }
-    50% { opacity: 1; transform: scale(1.1); }
-    70% { transform: scale(0.9); }
-    100% { transform: scale(1); }
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    70% {
+        transform: scale(0.9);
+    }
+
+    100% {
+        transform: scale(1);
+    }
 }
