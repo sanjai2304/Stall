@@ -21,29 +21,25 @@
 
     <main class="container">
         <!-- Item Selection -->
-        <section class="menu-section">
-            <h2>Select Your Food Item</h2>
-            <div class="card-grid" id="food-items">
-                <div class="card food-card" data-item="Maggie">
-                    <div class="card-icon">🍜</div>
-                    <div class="card-title">Maggie</div>
-                </div>
-                <div class="card food-card" data-item="Sandwich">
-                    <div class="card-icon">🥪</div>
-                    <div class="card-title">Sandwich</div>
-                </div>
-                <div class="card food-card" data-item="Chaat Items">
-                    <div class="card-icon">🧆</div>
-                    <div class="card-title">Chaat Items</div>
-                </div>
+        <section class="menu-section" id="menu-section">
+            <h2>Menu</h2>
+            <div id="menu-container">
+                <!-- Dynamically populated by JavaScript -->
             </div>
         </section>
 
-        <!-- Flavor Selection -->
-        <section class="flavor-section hidden" id="flavor-section">
-            <h2>Select Flavor Options</h2>
-            <div class="card-grid" id="flavor-options">
-                <!-- Flavors will be injected dynamically by JavaScript -->
+        <!-- Cart Summary -->
+        <section class="cart-section hidden" id="cart-section"
+            style="background-color: var(--surface); padding: 1.5rem; border-radius: 16px; margin-bottom: 2rem; border: 1px solid var(--border); box-shadow: var(--card-shadow);">
+            <h2 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Your Order
+            </h2>
+            <div id="cart-items" style="margin-bottom: 1rem;">
+                <!-- Cart items list -->
+            </div>
+            <div
+                style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 700; color: var(--primary);">
+                <span>Total Amount:</span>
+                <span>₹<span id="total-price">0</span></span>
             </div>
         </section>
 
@@ -53,15 +49,6 @@
                 <div class="input-group">
                     <label for="customer-name">Customer Name *</label>
                     <input type="text" id="customer-name" placeholder="E.g., John Doe" required autocomplete="off">
-                </div>
-                <div class="input-group">
-                    <label for="customer-phone">Phone Number *</label>
-                    <input type="tel" id="customer-phone" pattern="[0-9]{10}" placeholder="E.g., 9876543210" required
-                        autocomplete="off">
-                </div>
-                <div class="input-group">
-                    <label for="token-number">Table / Token Number *</label>
-                    <input type="text" id="token-number" placeholder="E.g., T-12 or 4" required autocomplete="off">
                 </div>
 
                 <div id="form-error" class="error-text hidden">Please select an item and flavor before ordering!</div>
@@ -77,7 +64,21 @@
             <div class="modal-content">
                 <div class="success-icon">✅</div>
                 <h2 id="success-title">Order Placed Successfully!</h2>
-                <p id="success-message">Sit tight, your food will be ready soon.</p>
+                <p id="success-message" style="margin-bottom: 1.5rem;">Sit tight, your food will be ready soon.</p>
+
+                <!-- Payment Section -->
+                <div id="payment-section"
+                    style="background: var(--surface); padding: 1.5rem; border-radius: 12px; border: 1px dashed var(--primary); margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem; color: var(--text-main);">Complete Your Payment</h3>
+                    <p style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary);">Total:
+                        ₹<span id="modal-totalPrice">0</span></p>
+                    <a id="gpay-btn" href="#" class="primary-btn"
+                        style="text-decoration: none; margin-bottom: 0.5rem; background-color: var(--primary);">
+                        <span>Pay via GPay / UPI</span>
+                    </a>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;">UPI ID:
+                        sanjaimohanraj008@oksbi</p>
+                </div>
 
                 <div id="feedback-section"
                     style="margin-top: 1.5rem; text-align: left; background: var(--background); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border);">

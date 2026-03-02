@@ -1,18 +1,46 @@
 import { db } from './firebase-config.js';
 import { ref, push, set, update } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
 
-const foodFlavors = {
-    'Maggie': [],
-    'Sandwich': ['Cheese', 'Chicken'],
-    'Chaat Items': ['Paani Puri', 'Masala Puri']
-};
+const menuData = [
+    {
+        category: "SANDWICHES",
+        items: [
+            { id: "s1", name: "OG Veg Sandwich", price: 45 },
+            { id: "s2", name: "Cheese Veg Sandwich", price: 50 },
+            { id: "s3", name: "OG Chicken Sandwich", price: 80 },
+            { id: "s4", name: "Cheese Chicken Sandwich", price: 85 },
+            { id: "s5", name: "Chocolate Sandwich", price: 50 }
+        ]
+    },
+    {
+        category: "CHAAT CORNER",
+        items: [
+            { id: "c1", name: "Pani Puri (6 pcs)", price: 25 },
+            { id: "c2", name: "Bhel Puri", price: 35 }
+        ]
+    },
+    {
+        category: "MAGGIE SPECIAL",
+        items: [
+            { id: "m1", name: "OG Maggie", price: 45 },
+            { id: "m2", name: "Cheese Maggie", price: 50 }
+        ]
+    },
+    {
+        category: "DESSERT",
+        items: [
+            { id: "d1", name: "Brownie", price: 70 }
+        ]
+    }
+];
 
-let selectedItem = null;
-let selectedFlavor = null;
+let cart = {};
 let placedOrderId = null;
 
-const flavorSection = document.getElementById('flavor-section');
-const flavorOptionsContainer = document.getElementById('flavor-options');
+const menuContainer = document.getElementById('menu-container');
+const cartSection = document.getElementById('cart-section');
+const cartItemsContainer = document.getElementById('cart-items');
+const totalPriceEl = document.getElementById('total-price');
 const orderForm = document.getElementById('order-form');
 const formError = document.getElementById('form-error');
 const successModal = document.getElementById('success-modal');
@@ -32,67 +60,148 @@ document.documentElement.setAttribute('data-theme', savedTheme);
 themeToggle.textContent = savedTheme === 'light' ? '🌙' : '☀️';
 themeToggle.addEventListener('click', toggleTheme);
 
-document.querySelectorAll('.food-card').forEach(card => {
-    card.addEventListener('click', () => {
-        document.querySelectorAll('.food-card').forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        selectedItem = card.getAttribute('data-item');
-        selectedFlavor = null;
-        renderFlavors(selectedItem);
-        formError.classList.add('hidden');
+function renderMenu() {
+    if (!menuContainer) return;
+
+    menuData.forEach(category => {
+        const catDiv = document.createElement('div');
+        catDiv.className = 'menu-category';
+
+        const title = document.createElement('h3');
+        title.className = 'menu-category-title';
+        title.textContent = category.category;
+        catDiv.appendChild(title);
+
+        const list = document.createElement('div');
+        list.className = 'menu-list';
+
+        category.items.forEach(item => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'menu-item';
+
+            const info = document.createElement('div');
+            info.className = 'item-info';
+            info.innerHTML = `<span class="item-name">${item.name}</span><span class="item-price">₹${item.price}</span>`;
+
+            const controls = document.createElement('div');
+            controls.className = 'qty-controls';
+
+            const minusBtn = document.createElement('button');
+            minusBtn.className = 'qty-btn';
+            minusBtn.textContent = '-';
+            minusBtn.type = 'button';
+            minusBtn.onclick = () => updateCart(item, -1);
+
+            const qtySpan = document.createElement('span');
+            qtySpan.className = 'qty-value';
+            qtySpan.id = `qty-${item.id}`;
+            qtySpan.textContent = '0';
+
+            const plusBtn = document.createElement('button');
+            plusBtn.className = 'qty-btn';
+            plusBtn.textContent = '+';
+            plusBtn.type = 'button';
+            plusBtn.onclick = () => updateCart(item, 1);
+
+            controls.appendChild(minusBtn);
+            controls.appendChild(qtySpan);
+            controls.appendChild(plusBtn);
+
+            itemDiv.appendChild(info);
+            itemDiv.appendChild(controls);
+            list.appendChild(itemDiv);
+        });
+
+        catDiv.appendChild(list);
+        menuContainer.appendChild(catDiv);
     });
-});
+}
 
-function renderFlavors(item) {
-    const flavors = foodFlavors[item] || [];
+function updateCart(item, change) {
+    const currentQty = cart[item.id] || 0;
+    const newQty = currentQty + change;
 
-    if (flavors.length === 0) {
-        flavorSection.classList.add('hidden');
-        selectedFlavor = 'Standard';
-        formError.classList.add('hidden');
-        return;
+    if (newQty < 0) return;
+
+    if (newQty === 0) {
+        delete cart[item.id];
+    } else {
+        cart[item.id] = newQty;
     }
 
-    flavorSection.classList.remove('hidden');
-    flavorOptionsContainer.innerHTML = '';
-    flavorSection.style.animation = 'none';
-    flavorSection.offsetHeight;
-    flavorSection.style.animation = 'fadeIn 0.4s ease forwards';
+    const qtySpan = document.getElementById(`qty-${item.id}`);
+    if (qtySpan) qtySpan.textContent = newQty;
 
-    flavors.forEach(flavor => {
-        const div = document.createElement('div');
-        div.className = 'card flavor-card';
-        div.textContent = flavor;
-        div.addEventListener('click', () => {
-            document.querySelectorAll('.flavor-card').forEach(c => c.classList.remove('selected'));
-            div.classList.add('selected');
-            selectedFlavor = flavor;
-            formError.classList.add('hidden');
+    renderCart();
+}
+
+function renderCart() {
+    let total = 0;
+    let hasItems = false;
+    cartItemsContainer.innerHTML = '';
+
+    menuData.forEach(category => {
+        category.items.forEach(item => {
+            if (cart[item.id]) {
+                hasItems = true;
+                const qty = cart[item.id];
+                const itemTotal = qty * item.price;
+                total += itemTotal;
+
+                const cartRow = document.createElement('div');
+                cartRow.className = 'cart-item';
+                cartRow.innerHTML = `
+                    <span>${qty}x ${item.name}</span>
+                    <span>₹${itemTotal}</span>
+                `;
+                cartItemsContainer.appendChild(cartRow);
+            }
         });
-        flavorOptionsContainer.appendChild(div);
     });
+
+    totalPriceEl.textContent = total;
+
+    if (hasItems) {
+        cartSection.classList.remove('hidden');
+        if (formError) formError.classList.add('hidden');
+    } else {
+        cartSection.classList.add('hidden');
+    }
+}
+
+if (menuContainer) {
+    renderMenu();
 }
 
 orderForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    if (!selectedItem || !selectedFlavor) {
-        formError.textContent = 'Please select an item and flavor before ordering!';
+    if (Object.keys(cart).length === 0) {
+        formError.textContent = 'Please choose at least one item before ordering!';
         formError.classList.remove('hidden');
         return;
     }
 
     const name = document.getElementById('customer-name').value.trim();
-    const phone = document.getElementById('customer-phone').value.trim();
-    const token = document.getElementById('token-number').value.trim();
     const submitBtn = document.getElementById('place-order-btn');
+
+    let orderItemsParts = [];
+    let totalPrice = 0;
+
+    menuData.forEach(category => {
+        category.items.forEach(item => {
+            if (cart[item.id]) {
+                const qty = cart[item.id];
+                orderItemsParts.push(`${qty}x ${item.name}`);
+                totalPrice += qty * item.price;
+            }
+        });
+    });
 
     const orderData = {
         name,
-        phone,
-        item: selectedItem,
-        flavor: selectedFlavor,
-        token,
+        item: orderItemsParts.join(', '),
+        totalPrice,
         timestamp: Date.now(),
         status: 'Pending'
     };
@@ -114,9 +223,13 @@ orderForm.addEventListener('submit', async (e) => {
             timeoutPromise
         ]);
 
+        const upiUrl = `upi://pay?pa=sanjaimohanraj008@oksbi&pn=Sanjai%20MM&am=${totalPrice}&cu=INR&tn=Energy%20Edge%20Order`;
+        document.getElementById('modal-totalPrice').textContent = totalPrice;
+        document.getElementById('gpay-btn').href = upiUrl;
+
         document.getElementById('feedback-section').classList.remove('hidden');
         document.getElementById('success-title').textContent = 'Order Placed Successfully!';
-        document.getElementById('success-message').textContent = 'Sit tight, your food will be ready soon.';
+        document.getElementById('success-message').textContent = 'Redirecting to GPay/UPI...';
 
         // Reset feedback buttons text if changed prior
         document.querySelectorAll('.feedback-btn').forEach(btn => {
@@ -126,10 +239,13 @@ orderForm.addEventListener('submit', async (e) => {
         successModal.classList.remove('hidden');
 
         orderForm.reset();
-        document.querySelectorAll('.food-card').forEach(c => c.classList.remove('selected'));
-        flavorSection.classList.add('hidden');
-        selectedItem = null;
-        selectedFlavor = null;
+        cart = {};
+        renderCart();
+        // Reset quantities to 0 in UI
+        document.querySelectorAll('.qty-value').forEach(span => span.textContent = '0');
+
+        // Automatically trigger UPI app
+        window.location.href = upiUrl;
     } catch (error) {
         console.error("Error:", error);
         formError.classList.remove('hidden');

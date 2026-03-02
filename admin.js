@@ -88,13 +88,12 @@ onValue(ordersRef, (snapshot) => {
         card.className = `order-card ${isPending ? '' : 'completed'}`;
         card.innerHTML = `
             <div class="order-header">
-                <div class="order-name">Table / Token: ${escapeHtml(order.token)}</div>
+                <div class="order-name">Customer: ${escapeHtml(order.name)}</div>
                 <div class="order-time">${timeString}</div>
             </div>
             <div class="order-details">
-                <strong>Name:</strong> ${escapeHtml(order.name)}<br>
-                <strong>Phone:</strong> <a href="tel:${escapeHtml(order.phone)}" style="color:var(--text-main);">${escapeHtml(order.phone) || 'N/A'}</a><br>
-                <strong>Order:</strong> ${escapeHtml(order.item)} ${order.flavor === 'Standard' ? '' : `(${escapeHtml(order.flavor)})`}<br>
+                <strong>Order:</strong> ${escapeHtml(order.item)} ${order.flavor && order.flavor !== 'Standard' ? `(${escapeHtml(order.flavor)})` : ''}<br>
+                ${order.totalPrice !== undefined ? `<strong>Total Price:</strong> ₹${order.totalPrice}<br>` : ''}
                 <strong>Status:</strong> <span style="color: ${isPending ? 'var(--warning)' : 'var(--success)'}">${order.status}</span><br>
                 ${order.feedback ? `<strong>Feedback:</strong> <span style="background:var(--background); padding:2px 8px; border-radius:12px; font-size:0.9em; border: 1px solid var(--border);">${escapeHtml(order.feedback)}</span>` : ''}
             </div>
